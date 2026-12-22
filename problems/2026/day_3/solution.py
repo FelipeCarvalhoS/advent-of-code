@@ -16,12 +16,15 @@ class Square:
         width: int,
     ):
         self.width = width
-        self.tl = top_left
-        self.tr = Coords(self.tl.x + self.width, self.tl.y)
-        self.bl = Coords(self.tl.x, self.tl.y + self.width)
-        self.br = Coords(self.tl.x + self.width, self.tl.y + self.width)
 
-    def is_contained_by(self, matrix: list[list]) -> bool:
+        offset = self.width - 1
+
+        self.tl = top_left
+        self.tr = Coords(self.tl.x + offset, self.tl.y)
+        self.bl = Coords(self.tl.x, self.tl.y + offset)
+        self.br = Coords(self.tl.x + offset, self.tl.y + offset)
+
+    def is_contained_by(self, matrix: list[list]):
         return self.br.y < len(matrix) and self.br.x < len(matrix[0])
 
 
@@ -38,14 +41,41 @@ class Solution:
         self.file = open(self.filename, "r").read()
         self.lines = self.file.splitlines()
 
-    def get_tree_coords(self) -> Coords:
-        pass
+        self.matrix = [list(line) for line in self.lines]
 
     def part1(self):
-        print(self.file)
+        tree_square_count = 0
+
+        for coord in self.walk_tree_coords():
+            width = 2
+            square = Square(coord, width)
+
+            while square.is_contained_by(self.matrix):
+                if self.is_tree_square(square):
+                    tree_square_count += 1
+
+                width += 1
+                square = Square(coord, width)
+
+        return tree_square_count
 
     def part2(self):
         pass
+
+    def walk_tree_coords(self):
+        for i, row in enumerate(self.matrix[:-1]):
+            for j, cell in enumerate(row[:-1]):
+                if cell == "#":
+                    yield Coords(i, j)
+
+    def is_tree_square(self, square: Square):
+        cells = [
+            self.matrix[square.tl.x][square.tl.y],
+            self.matrix[square.tr.x][square.tr.y],
+            self.matrix[square.bl.x][square.bl.y],
+            self.matrix[square.br.x][square.br.y],
+        ]
+        return all(cell == "#" for cell in cells)
 
 
 if __name__ == "__main__":
