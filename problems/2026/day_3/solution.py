@@ -21,17 +21,17 @@ class Square:
 
         self.width = width
         self.tl = Coord(top_left.x + rotate_by, top_left.y)
-        self.tr = Coord(self.tl.x + offset, self.tl.y + rotate_by)
-        self.bl = Coord(self.tl.x - rotate_by, self.tl.y + offset)
-        self.br = Coord(self.tl.x + offset - rotate_by, self.tl.y + offset)
+        self.tr = Coord(top_left.x + offset, top_left.y + rotate_by)
+        self.bl = Coord(top_left.x, top_left.y + offset - rotate_by)
+        self.br = Coord(top_left.x + offset - rotate_by, top_left.y + offset)
 
     @property
     def points(self) -> list[Coord]:
         return [self.tl, self.tr, self.bl, self.br]
 
     @property
-    def amount_rotations(self) -> int:
-        return self.width - 2
+    def rotations_amount(self) -> int:
+        return self.width - 1
 
     def is_contained_in(self, matrix: list[list]):
         return all(
@@ -40,10 +40,8 @@ class Square:
         )
 
     def walk_rotations(self):
-        yield self
-
-        for i in range(self.amount_rotations):
-            pass
+        for i in range(self.rotations_amount):
+            yield self.__class__(self.tl, self.width, i)
 
 
 class Solution:
@@ -78,16 +76,37 @@ class Solution:
         return tree_square_count
 
     def part2(self):
-        pass
+        # The solution I came up with is hilariously inneficient lol
+
+        tree_square_count = 0
+
+        for coord in self.walk_matrix_coords():
+            width = 2
+            square = Square(coord, width)
+
+            while square.is_contained_in(self.matrix):
+                for rotated_square in square.walk_rotations():
+                    if self.is_tree_square(rotated_square):
+                        tree_square_count += 1
+
+                width += 1
+                square = Square(coord, width)
+
+        return tree_square_count
+
+    def is_tree_square(self, square: Square):
+        return all(self.matrix[point.x][point.y] == "#" for point in square.points)
 
     def walk_tree_coords(self):
-        for i, row in enumerate(self.matrix[:-1]):
-            for j, cell in enumerate(row[:-1]):
+        for i, row in enumerate(self.matrix):
+            for j, cell in enumerate(row):
                 if cell == "#":
                     yield Coord(i, j)
 
-    def is_tree_square(self, square: Square):
-        return all(point == "#" for point in square.points)
+    def walk_matrix_coords(self):
+        for i, row in enumerate(self.matrix):
+            for j, _ in enumerate(row):
+                yield Coord(i, j)
 
 
 if __name__ == "__main__":
