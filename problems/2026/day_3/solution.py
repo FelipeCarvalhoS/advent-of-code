@@ -76,6 +76,8 @@ class Solution:
         return tree_square_count
 
     def part2(self):
+        # The solution I came up with is hilariously inneficient lol
+
         tree_square_count = 0
 
         for coord in self.walk_matrix_coords():
