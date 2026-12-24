@@ -3,15 +3,37 @@ import re
 
 
 class Barcode:
-    line: str
     pattern: list[str]
-    characters: set[str]
+    characters: list[str]
 
     def __init__(self, line: str):
         self.pattern = list(line)
+        self.characters = self._get_characters()
+        self.min_instructions = len(self.characters)
+        self.max_instructions = len(self.pattern)
 
-        self.characters = set(self.pattern)
-        self.characters.discard("?")
+    def discover_instructions(self):
+        if self.min_instructions == 0:
+            return choice("roygbv")
+        elif self.min_instructions == 1:
+            return self.characters[0]
+
+        for i in range(self.min_instructions, self.max_instructions):
+            for ordering in self._walk_possible_orderings(i):
+                print(self.characters, i)
+                print(ordering)
+
+    def _walk_possible_orderings(self, n_instructions: int):
+        instructions = self.pattern[:n_instructions]
+        unknown_indexes = [i for i in enumerate(instructions) if i]
+
+    def _test_instructions(self, instructions: list[str]):
+        pass
+
+    def _get_characters(self):
+        characters = set(self.pattern)
+        characters.discard("?")
+        return list(characters)
 
 
 class Solution:
@@ -29,7 +51,9 @@ class Solution:
 
     def part1(self):
         for line in self.lines:
-            pattern = list(line)
+            barcode = Barcode(line)
+            barcode.discover_instructions()
+            print("-----")
 
     def part2(self):
         pass
